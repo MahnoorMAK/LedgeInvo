@@ -18,6 +18,7 @@
             Back
         </a>
     </div>
+    
 
     <!-- Card 1: Payment Details -->
     <div class="ag-card">
