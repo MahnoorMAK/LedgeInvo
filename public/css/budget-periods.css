@@ -17,6 +17,7 @@
     --blue: #3b82f6;
 }
 
+
 body {
     background-color: var(--bg-color);
     color: var(--text-dark);
