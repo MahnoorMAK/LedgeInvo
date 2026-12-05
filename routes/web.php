@@ -180,3 +180,8 @@ Route::get('/quotations', function () {
 Route::get('/expenses/create', function () {
     return view('pages.Expenses.create'); 
 })->name('expenses.create');
+
+// Create Revenue Page
+Route::get('/revenues/create', function () {
+    return view('pages.Revenues.create'); 
+})->name('revenues.create');
