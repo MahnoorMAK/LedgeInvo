@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", function() {
             alert("Purchase Return Created Successfully! (Yahan aap apna PHP DB logic lagayengi)");
         }, 150);
     });
+    
 
     // Cancel Button Click (Go Back)
     cancelBtn.addEventListener('click', function() {
