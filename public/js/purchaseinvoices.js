@@ -108,6 +108,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
         renderCalendar(currentMonth, currentYear);
     });
+    
 
     document.addEventListener('click', function(e) {
         if (!calendarPopup.contains(e.target) && !e.target.closest('.custom-calendar-trigger')) {
