@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dateFormat: "Y-m-d", altInput: true, altFormat: "F j, Y", disableMobile: true, position: "above", monthSelectorType: "static", showMonths: 1
         });
     }
+    
 
     // 2. Search Functionality
     const searchInput = document.getElementById('searchInput');
