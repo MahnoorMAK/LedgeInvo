@@ -175,3 +175,8 @@ Route::get('/purchase-returns/create', function () {
 Route::get('/quotations', function () {
     return view('pages.sales-returns.quotation-create'); // (Agar file sales-returns folder mein hai)
 })->name('quotations.index');
+
+// Create Expense Page
+Route::get('/expenses/create', function () {
+    return view('pages.Expenses.create'); 
+})->name('expenses.create');
