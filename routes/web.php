@@ -83,6 +83,7 @@ Route::get('/budget-periods', function () {
 //Route::get('/Sidebar', function () {return view('Layout.Sidebar');})->name('Sidebar');
 Route::get('/sidebar', function () {return view('Layout.sidebar');})->name('sidebar');
 
+
 Route::get('/', function () { return view('Pages.Home');})->name('Home');
 Route::get('/Contact', function () { return view('Pages.Contact');})->name('Contact');
 Route::get('/Login2', function () { return view('Pages.Login2');})->name('Login2');
