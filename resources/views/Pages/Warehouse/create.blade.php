@@ -86,7 +86,8 @@
 
 @endsection
 
+
 @section('scripts')
     <script src="{{ asset('js/warehouse.js') }}"></script>
-    
+
 @endsection
