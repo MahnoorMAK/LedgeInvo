@@ -67,6 +67,29 @@ body { background-color: var(--ag-bg); }
 .ag-btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #475569; padding: 10px 20px; border-radius: 6px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; transition: 0.2s; }
 .ag-btn-outline:hover { background: #f1f5f9; }
 
+/* New Professional Add Another Item Button */
+.ag-btn-add-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: var(--ag-purple);
+    border: 2px dashed var(--ag-purple-border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+.ag-btn-add-more:hover {
+    background: var(--ag-purple-light);
+    border-color: var(--ag-purple);
+    transform: translateY(-1px);
+}
+
 /* Summary */
 .ag-summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: var(--ag-text-muted); }
 .ag-summary-total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ag-border); font-size: 18px; font-weight: 700; color: var(--ag-text-main); }
