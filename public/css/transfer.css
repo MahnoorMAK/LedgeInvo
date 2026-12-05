@@ -107,6 +107,7 @@
 .custom-dropdown.has-value .custom-dropdown-select { color: var(--text-dark); font-weight: 500; border-color: var(--border-color); }
 .custom-dropdown input[type="hidden"] { display: none; }
 
+
 /* Footer & Buttons */
 .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color); }
 .btn-cancel { background: white; color: var(--text-dark); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 8px; font-weight: 500; cursor: pointer; transition: 0.3s; }
