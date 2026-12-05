@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
             disableMobile: true, 
             position: "below"
         });
+        
     }
 
     // 2. Custom Dropdown Logic
