@@ -83,4 +83,5 @@ document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll('.custom-dropdown').forEach(d => d.classList.remove('active'));
     });
     
+
 });
