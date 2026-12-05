@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnNext = document.getElementById('btn-next');
     const btnPrev = document.getElementById('btn-prev');
     const btnSubmit = document.getElementById('btn-submit');
+    
 
     function updateUI() {
         // Hide all steps
