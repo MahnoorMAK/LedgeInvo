@@ -11,7 +11,6 @@
 
 <section id="manage-roles-app">
     <style>
-        /* Base & Reset */
         #manage-roles-app {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: #374151;
