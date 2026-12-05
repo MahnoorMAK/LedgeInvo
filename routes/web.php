@@ -185,3 +185,10 @@ Route::get('/expenses/create', function () {
 Route::get('/revenues/create', function () {
     return view('pages.Revenues.create'); 
 })->name('revenues.create');
+
+// Create Bank Account Page
+Route::get('/bank-accounts/create', function () {return view('pages.BankAccount.create');})->name('bank-accounts.create');
+// Create Budget Allocation Page
+Route::get('/budget-allocation/create', function () {
+    return view('pages.BudgetAllocation.create');
+})->name('budget-allocation.create');
