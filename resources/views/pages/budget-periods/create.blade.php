@@ -11,6 +11,7 @@
 
 @section('content')
 
+
     <div class="page-title" style="display: block; margin-bottom: 25px;">
         <h1 style="font-size: 24px; font-weight: 600; color: #1f2937; margin-bottom: 5px;">Create Budget Period</h1>
         <p style="font-size: 13px; color: #6b7280;">Add a new budget period for your organization.</p>
