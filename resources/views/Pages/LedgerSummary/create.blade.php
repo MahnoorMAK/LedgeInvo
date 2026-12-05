@@ -464,8 +464,6 @@
                     document.getElementById('summaryDifference').style.color = "#ef4444";
                 }
             }
-
-            // 4. REFERENCE UPDATE
             const refTypeInput = document.getElementById('refTypeInput');
             const refDetailsText = document.getElementById('refDetailsText');
 
@@ -510,4 +508,5 @@
             alert("✅ Journal Entry Created Successfully! (Frontend Demo)");
         }
     </script>
+    
 @endsection
