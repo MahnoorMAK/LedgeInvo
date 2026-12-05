@@ -163,6 +163,7 @@ body { background-color: #f8fafc; }
     transition: 0.2s;
     box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
 }
+
 .wh-btn-create:hover {
     background: var(--wh-purple-hover);
     transform: translateY(-2px);
