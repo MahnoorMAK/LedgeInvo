@@ -1,4 +1,4 @@
-@extends('Layout.app')
+@extends('Layout.app1')
 
 @section('title', 'LedgeInvo - Financial Clarity for Every Role')
 
