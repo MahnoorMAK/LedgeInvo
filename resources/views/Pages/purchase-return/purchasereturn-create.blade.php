@@ -1,356 +1,435 @@
-@extends('layout.Fizadashboard')
+@extends('Layout.Fizadashboard')
 
 @section('title', 'Create Purchase Return')
+@section('page-name', 'Purchase Return')
+
+@section('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_purple.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@endsection
 
 @section('content')
+
+<!-- ========================================= -->
+<!-- SIDEBAR HIDE KARNE KE LIYE STYLE (Sirf is page par) -->
+<!-- ========================================= -->
 <style>
+    /* Layout ki sidebar ko hide karein */
+    .sidebar, .fiza-sidebar, aside, .main-sidebar, #sidebar { 
+        display: none !important; 
+    }
+    /* Main content ko poori width dein */
+    .main-content, .content-wrapper, .fiza-content, .main-panel {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    /* =========================================
+       Global Theme (Purple) - Form CSS
+       ========================================= */
     :root {
-      --purple-main: #7c3aed;
-      --purple-light: #a78bfa;
-      --purple-dark: #5b21b6;
-      --purple-soft: #8b5cf6;
-      --purple-bg: #f8f6fc;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --border-color: #e5e7eb;
+        --ag-purple: #8b5cf6;
+        --ag-purple-hover: #7c3aed;
+        --ag-purple-light: #f5f3ff;
+        --ag-purple-border: #d8b4fe;
+        --ag-text-main: #1e293b;
+        --ag-text-muted: #64748b;
+        --ag-border: #e2e8f0;
+        --ag-bg: #f8fafc;
     }
 
-    .pr-container {
-      background-color: var(--purple-bg);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: var(--text-main);
-      padding: 25px;
-      border-radius: 12px;
-      margin: -20px 0 0 0; 
-      box-sizing: border-box;
-      width: 100%;
-      overflow-x: hidden; /* Side se bahar nikalne se rokta hai */
-    }
+    .ag-page-wrapper { padding: 40px 20px; color: var(--ag-text-main); max-width: 1200px; margin: 0 auto; font-family: 'Inter', sans-serif; }
 
-    .page-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;}
-    .page-header h1 { font-size: 24px; color: var(--purple-dark); margin: 0 0 5px 0; font-weight: 700; }
-    .page-header p { color: var(--text-muted); font-size: 14px; margin: 0; }
+    /* Header */
+    .ag-top-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .ag-breadcrumb { color: var(--ag-text-muted); font-size: 13px; margin-bottom: 8px; }
+    .ag-title { margin: 0; font-size: 24px; font-weight: 600; }
+    .ag-subtitle { margin: 6px 0 0 0; color: var(--ag-text-muted); font-size: 14px; }
 
-    .page-layout { display: flex; gap: 25px; align-items: flex-start; flex-wrap: wrap; width: 100%; }
-    .main-content { flex: 2; min-width: 350px; }
-    .side-content { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 20px; }
+    /* Layout */
+    .ag-layout { display: flex; gap: 24px; align-items: flex-start; }
+    .ag-col-left { flex: 1; min-width: 0; }
+    .ag-col-right { width: 340px; flex-shrink: 0; }
 
-    /* === 3D BLINKING CARDS === */
-    .card {
-      background: #fff; border-radius: 12px; padding: 25px;
-      border: 1px solid rgba(167, 139, 250, 0.3);
-      box-shadow: 0 10px 20px rgba(124, 58, 237, 0.1), 0 0 0 1px rgba(167, 139, 250, 0.1);
-      transition: all 0.4s ease;
-      animation: purpleBlink 3s infinite alternate;
-      margin-bottom: 20px;
-      box-sizing: border-box;
-      width: 100%;
-    }
+    /* Cards */
+    .ag-card { background: #ffffff; border: 1px solid var(--ag-border); border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+    .ag-card-header { display: flex; align-items: center; border-bottom: 1px solid var(--ag-border); padding-bottom: 16px; margin-bottom: 20px; justify-content: space-between; }
+    .ag-card-header-left { display: flex; align-items: center; gap: 12px; }
+    .ag-icon-box { width: 40px; height: 40px; background: var(--ag-purple-light); color: var(--ag-purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .ag-card-title { margin: 0; font-size: 16px; font-weight: 600; }
 
-    @keyframes purpleBlink {
-      0% { box-shadow: 0 10px 20px rgba(124, 58, 237, 0.1), 0 0 0 1px rgba(167, 139, 250, 0.1); }
-      100% { box-shadow: 0 15px 35px rgba(124, 58, 237, 0.4), 0 0 25px rgba(167, 139, 250, 0.5); }
-    }
+    /* Forms */
+    .ag-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .ag-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+    .ag-input { width: 100%; padding: 12px 16px; font-size: 14px; color: var(--ag-text-main); background-color: var(--ag-purple-light); border: 1px solid var(--ag-purple-border); border-radius: 8px; outline: none; box-sizing: border-box; transition: all 0.2s ease; box-shadow: inset 0 2px 4px 0 rgba(139, 92, 246, 0.05); }
+    .ag-input:focus { border-color: var(--ag-purple); background-color: #fff; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
 
-    .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
-    .card-header h2 { font-size: 16px; margin: 0; color: var(--purple-dark); font-weight: 600; }
-    .icon-box { background: #ede9fe; color: var(--purple-main); padding: 8px; border-radius: 8px; display: flex; }
-
-    /* === FIXED 2-COLUMN LAYOUT (No Overlapping) === */
-    .form-row { 
-      display: flex; 
-      flex-wrap: wrap; 
-      margin: 0 -12px; /* Gap manage karne ke liye negative margin */
-      width: calc(100% + 24px);
-    }
-    
-    .form-group { 
-      flex: 0 0 50%; /* 2 boxes in one line */
-      max-width: 50%;
-      padding: 0 12px; /* Boxes ke darmiyan gap */
-      box-sizing: border-box;
-      margin-bottom: 20px; /* Lines ke darmiyan gap */
-    }
-    
-    .form-group label { 
-      display: block; 
-      font-size: 13px; 
-      font-weight: 600; 
-      color: var(--purple-dark); 
-      margin-bottom: 8px; 
-    }
-    
-    .form-control {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px;
-      font-size: 14px; color: var(--text-main); background-color: #fafafa; box-sizing: border-box;
-      outline: none; transition: 0.3s;
-    }
-    .form-control:focus {
-      border-color: var(--purple-main); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2); background-color: #fff;
-    }
-
-    /* === CUSTOM DROPDOWN CSS === */
-    .custom-dropdown {
-      position: relative;
-      user-select: none;
-      width: 100%;
-    }
-    
-    .custom-dropdown-select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px;
-      font-size: 14px; color: var(--text-main); background-color: #fafafa; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; transition: 0.3s;
-      box-sizing: border-box;
-    }
-    .custom-dropdown-select:hover {
-      border-color: var(--purple-main);
-    }
-    .custom-dropdown.active .custom-dropdown-select {
-      border-color: var(--purple-main); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
-    }
-
-    .custom-dropdown-menu {
-      position: absolute; top: 100%; left: 0; right: 0;
-      background: #fff; border: 1px solid var(--border-color); border-radius: 8px;
-      margin-top: 5px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-      z-index: 100; display: none; max-height: 200px; overflow-y: auto;
-    }
-    .custom-dropdown.active .custom-dropdown-menu {
-      display: block;
-    }
-
-    .custom-dropdown-item {
-      padding: 10px 12px; font-size: 14px; color: var(--text-main); cursor: pointer; transition: 0.2s;
-    }
-    
-    .custom-dropdown-item:hover {
-      background-color: var(--purple-soft); color: white;
-    }
-    .custom-dropdown-item.selected {
-      background-color: var(--purple-soft); color: white; font-weight: 600;
-    }
-
-    .custom-dropdown.has-value .custom-dropdown-select {
-      background-color: #f3e8ff; 
-      color: var(--purple-dark); 
-      font-weight: 600; 
-      border-color: var(--purple-light);
-    }
-
-    .custom-dropdown input[type="hidden"] { display: none; }
-
-    /* Right Side Summary */
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: var(--text-muted); }
-    .summary-row.total { font-weight: bold; color: var(--text-main); font-size: 16px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color); }
-    .text-purple { color: var(--purple-main); font-weight: 700; }
-    .notes-area { width: 100%; resize: vertical; min-height: 100px; box-sizing: border-box; }
+    /* Tables */
+    .table-responsive { overflow-x: auto; }
+    .ag-table { width: 100%; border-collapse: collapse; }
+    .ag-table th { background: #f8fafc; padding: 12px 10px; font-size: 13px; font-weight: 600; color: var(--ag-text-muted); border-bottom: 1px solid var(--ag-border); text-align: left; }
+    .ag-table td { padding: 12px 10px; font-size: 14px; color: var(--ag-text-main); border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .ag-table .ag-input { padding: 8px 10px; }
 
     /* Buttons */
-    .btn-create {
-      width: 100%; padding: 12px; background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
-      color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer;
-      margin-bottom: 10px; box-shadow: 0 5px 0 var(--purple-dark), 0 10px 15px rgba(124,58,237,0.3);
-      transition: all 0.1s; animation: btnBlink 2s infinite alternate; box-sizing: border-box;
-    }
-    @keyframes btnBlink {
-      0% { box-shadow: 0 5px 0 var(--purple-dark), 0 10px 15px rgba(124,58,237,0.3); }
-      100% { box-shadow: 0 5px 0 var(--purple-dark), 0 0 25px rgba(167,139,250,0.8); }
-    }
-    .btn-create:active { transform: translateY(5px); box-shadow: 0 0 0 var(--purple-dark); }
+    .ag-btn-purple { background: var(--ag-purple); color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3); }
+    .ag-btn-purple:hover { background: var(--ag-purple-hover); transform: translateY(-2px); }
+    .ag-btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #475569; padding: 10px 20px; border-radius: 6px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; transition: 0.2s; }
+    .ag-btn-outline:hover { background: #f1f5f9; }
+    .ag-btn-add-more { display: inline-flex; align-items: center; gap: 8px; background: #ffffff; color: var(--ag-purple); border: 2px dashed var(--ag-purple-border); padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: 15px; margin-bottom: 15px; }
+    .ag-btn-add-more:hover { background: var(--ag-purple-light); border-color: var(--ag-purple); transform: translateY(-1px); }
 
-    .btn-cancel {
-      width: 100%; padding: 12px; background: #fff; color: var(--text-muted); border: 1px solid var(--border-color);
-      border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; box-sizing: border-box;
-    }
-    .btn-cancel:hover { background: #f3f4f6; color: var(--text-main); }
+    /* Summary */
+    .ag-summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: var(--ag-text-muted); }
+    .ag-summary-total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ag-border); font-size: 18px; font-weight: 700; color: var(--ag-text-main); }
+    .ag-summary-total span:last-child { color: var(--ag-purple); }
 
-    .btn-back {
-      display: inline-flex; align-items: center; padding: 8px 16px; background: #fff; border: 1px solid var(--border-color);
-      border-radius: 8px; text-decoration: none; color: var(--text-main); font-size: 14px; font-weight: 500; transition: 0.3s;
-    }
-    .btn-back:hover { background: #f9fafb; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.1); }
+    /* Custom Quotation Dropdown */
+    .quotation-custom-dropdown { position: relative; width: 100%; user-select: none; z-index: 50; }
+    .quotation-custom-dropdown .dropdown-trigger { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background-color: var(--ag-purple-light); border: 1px solid var(--ag-purple-border); border-radius: 8px; color: #64748b; cursor: pointer; transition: all 0.2s ease; box-shadow: inset 0 2px 4px 0 rgba(139, 92, 246, 0.05); }
+    .quotation-custom-dropdown.open .dropdown-trigger { border-color: var(--ag-purple); background-color: #ffffff; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
+    .quotation-custom-dropdown .dropdown-trigger i { color: var(--ag-purple); transition: transform 0.3s ease; }
+    .quotation-custom-dropdown.open .dropdown-trigger i { transform: rotate(180deg); }
+    .quotation-custom-dropdown .dropdown-menu { display: none; position: absolute; top: calc(100% + 5px); left: 0; width: 100%; background: #fff; border: 1px solid var(--ag-purple-border); border-radius: 8px; box-shadow: 0 10px 25px rgba(139, 92, 246, 0.15); z-index: 100; max-height: 250px; overflow-y: auto; }
+    .quotation-custom-dropdown.open .dropdown-menu { display: block; }
+    .quotation-custom-dropdown .dropdown-item { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s; display: flex; flex-direction: column; gap: 4px; }
+    .quotation-custom-dropdown .dropdown-item:hover { background: var(--ag-purple-light); }
+    
+    .q-item-top { display: flex; justify-content: space-between; align-items: center; }
+    .q-item-number { font-size: 14px; font-weight: 600; color: var(--ag-purple); }
+    .q-item-customer { font-size: 14px; font-weight: 600; color: var(--ag-text-main); }
+    .q-item-details { display: flex; justify-content: space-between; font-size: 12px; color: var(--ag-text-muted); margin-top: 4px; }
 
-    /* Mobile Responsive (1 Column) */
-    @media (max-width: 768px) {
-        .form-group { flex: 0 0 100%; max-width: 100%; }
-        .form-row { margin: 0; width: 100%; }
-    }
+    /* Quotation Details Box */
+    .quotation-details-box { display: none; margin-top: 15px; padding: 15px; background: #f8fafc; border: 1px dashed var(--ag-purple-border); border-radius: 8px; }
+    .quotation-details-box.show { display: block; }
+    .quotation-details-box h4 { margin: 0 0 10px 0; font-size: 14px; color: var(--ag-purple); }
+    .qd-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; color: #475569; }
+    .qd-row strong { color: #1e293b; }
 </style>
 
-<div class="pr-container">
+<!-- ========================================= -->
+<!-- MAIN FORM CONTENT                         -->
+<!-- ========================================= -->
+<div class="ag-page-wrapper">
+    
     <!-- Page Header -->
-    <div class="page-header">
+    <div class="ag-top-header">
         <div>
-            <h1>Create Purchase Return</h1>
-            <p>Initiate a purchase return from a previously posted invoice. Select invoice, specify quantities to return, warehouse, and reasons.</p>
+            <div class="ag-breadcrumb">Dashboard &gt; Purchase &gt; Create Purchase Return</div>
+            <h1 class="ag-title">Create Purchase Return</h1>
+            <p class="ag-subtitle">Initiate a purchase return from a previously posted invoice.</p>
         </div>
-        <a href="{{ url()->previous() }}" class="btn-back">&larr; Back</a>
+        <a href="{{ url('/purchase-returns') }}" class="ag-btn-outline">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
     </div>
 
-    <!-- Main Layout -->
-    <div class="page-layout">
-        
-        <!-- Left Side: Form Details -->
-        <div class="main-content">
-            <div class="card">
-                <div class="card-header">
-                    <div class="icon-box">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+    <div class="ag-layout">
+        <!-- Left Column -->
+        <div class="ag-col-left">
+            <!-- Details Card -->
+            <div class="ag-card">
+                <div class="ag-card-header">
+                    <div class="ag-card-header-left">
+                        <div class="ag-icon-box"><i class="fa-regular fa-calendar"></i></div>
+                        <h3 class="ag-card-title">Purchase Return Details</h3>
                     </div>
-                    <h2>Purchase Return Details</h2>
                 </div>
 
-                <form action="" method="POST" id="returnForm">
-                    @csrf
-                    <div class="form-row">
-                        <!-- Date Box -->
-                        <div class="form-group">
-                            <label>Return Date *</label>
-                            <input type="date" name="return_date" class="form-control" value="{{ date('Y-m-d') }}" required>
-                        </div>
-                        
-                        <!-- Invoice Box -->
-                        <div class="form-group">
-                            <label>Original Invoice *</label>
-                            <div class="custom-dropdown" data-name="invoice_id" id="invoiceDropdown">
-                                <div class="custom-dropdown-select">
-                                    <span class="selected-text">Select Invoice</span>
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                <div class="ag-form-grid">
+                    
+                    <!-- Quotation Dropdown -->
+                    <div style="grid-column: span 2; margin-bottom: 10px;">
+                        <label class="ag-label" style="color: #8b5cf6;">Load from Quotation (Optional)</label>
+                        <div class="quotation-custom-dropdown" id="quotationDropdown">
+                            <div class="dropdown-trigger">
+                                <span class="selected-text">-- No Quotation Selected (Manual Entry) --</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item" data-vendor="Ali Traders" data-to="Hassan Ali" data-from="Ali Traders" data-date="2026-12-01" data-due="2026-12-15" data-valid="2026-12-15" data-qty="50">
+                                    <div class="q-item-top">
+                                        <span class="q-item-number">QT-001</span>
+                                        <span class="q-item-customer">Ali Traders</span>
+                                    </div>
+                                    <div class="q-item-details">
+                                        <span>To: Hassan Ali</span>
+                                        <span>Valid: 2026-12-15</span>
+                                    </div>
                                 </div>
-                                <div class="custom-dropdown-menu">
-                                    <div class="custom-dropdown-item" data-value="inv1">INV-001</div>
-                                    <div class="custom-dropdown-item" data-value="inv2">INV-002</div>
+                                <div class="dropdown-item" data-vendor="Global Supplies" data-to="Usman Khan" data-from="Global Supplies" data-date="2026-12-05" data-due="2026-12-20" data-valid="2026-12-20" data-qty="100">
+                                    <div class="q-item-top">
+                                        <span class="q-item-number">QT-002</span>
+                                        <span class="q-item-customer">Global Supplies</span>
+                                    </div>
+                                    <div class="q-item-details">
+                                        <span>To: Usman Khan</span>
+                                        <span>Valid: 2026-12-20</span>
+                                    </div>
                                 </div>
-                                <input type="hidden" name="invoice_id" required>
                             </div>
                         </div>
 
-                        <!-- Warehouse Box -->
-                        <div class="form-group">
-                            <label>Warehouse *</label>
-                            <div class="custom-dropdown" data-name="warehouse_id" id="warehouseDropdown">
-                                <div class="custom-dropdown-select">
-                                    <span class="selected-text">Select Warehouse</span>
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                                <div class="custom-dropdown-menu">
-                                    <div class="custom-dropdown-item" data-value="wh1">Main Warehouse</div>
-                                    <div class="custom-dropdown-item" data-value="wh2">Secondary Warehouse</div>
-                                </div>
-                                <input type="hidden" name="warehouse_id" required>
-                            </div>
-                        </div>
-
-                        <!-- Reason Box -->
-                        <div class="form-group">
-                            <label>Return Reason *</label>
-                            <div class="custom-dropdown" data-name="reason" id="reasonDropdown">
-                                <div class="custom-dropdown-select">
-                                    <span class="selected-text">Select Reason</span>
-                                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                                <div class="custom-dropdown-menu">
-                                    <div class="custom-dropdown-item" data-value="defective">Defective</div>
-                                    <div class="custom-dropdown-item" data-value="wrong">Wrong Item</div>
-                                    <div class="custom-dropdown-item" data-value="damaged">Damaged in Transit</div>
-                                </div>
-                                <input type="hidden" name="reason" required>
-                            </div>
+                        <div class="quotation-details-box" id="quotationDetailsBox">
+                            <h4><i class="fa-solid fa-info-circle"></i> Quotation Details</h4>
+                            <div class="qd-row"><span>To:</span> <strong id="qToDisplay">-</strong></div>
+                            <div class="qd-row"><span>From:</span> <strong id="qFromDisplay">-</strong></div>
+                            <div class="qd-row"><span>Quotation Date:</span> <strong id="qDateDisplay">-</strong></div>
+                            <div class="qd-row"><span>Valid Until:</span> <strong id="qValidDisplay">-</strong></div>
+                            <div class="qd-row"><span>Quantity:</span> <strong id="qQtyDisplay">-</strong></div>
                         </div>
                     </div>
-                </form>
+
+                    <!-- Original Invoice -->
+                    <div>
+                        <label class="ag-label">Original Invoice <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="originalInvoice" class="ag-input" placeholder="e.g., PINV-1001" required>
+                    </div>
+
+                    <!-- Return Date -->
+                    <div>
+                        <label class="ag-label">Return Date <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="returnDate" class="ag-input" placeholder="Select Date" required>
+                    </div>
+
+                    <!-- Vendor -->
+                    <div>
+                        <label class="ag-label">Vendor <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="vendorName" class="ag-input" placeholder="Enter vendor name" required>
+                    </div>
+
+                    <!-- Warehouse -->
+                    <div>
+                        <label class="ag-label">Warehouse</label>
+                        <input type="text" class="ag-input" placeholder="Select Warehouse">
+                    </div>
+
+                    <!-- Return Reason -->
+                    <div>
+                        <label class="ag-label">Return Reason</label>
+                        <input type="text" class="ag-input" placeholder="e.g., Defective">
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="ag-label">Notes</label>
+                        <textarea class="ag-input" rows="1" placeholder="Additional notes..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table Card -->
+            <div class="ag-card">
+                <div class="ag-card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: none; padding-bottom: 0; margin-bottom: 20px;">
+                    <div class="ag-card-header-left">
+                        <div class="ag-icon-box"><i class="fa-solid fa-cube"></i></div>
+                        <h3 class="ag-card-title">Purchase Return Items</h3>
+                    </div>
+                    <button type="button" class="ag-btn-purple" id="add-item-btn">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="ag-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Product <span style="color:#ef4444;">*</span></th>
+                                <th style="width: 10%;">Qty <span style="color:#ef4444;">*</span></th>
+                                <th style="width: 15%;">Unit Price <span style="color:#ef4444;">*</span></th>
+                                <th style="width: 15%;">Discount %</th>
+                                <th style="width: 15%;">Tax</th>
+                                <th style="width: 15%;">Total</th>
+                                <th style="width: 5%;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-table-body">
+                            <tr>
+                                <td>
+                                    <select class="ag-input">
+                                        <option>Select Product</option>
+                                        <option>Raw Material A</option>
+                                        <option>Office Chair</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" class="ag-input qty-input" value="1"></td>
+                                <td><input type="number" class="ag-input price-input" value="0"></td>
+                                <td><input type="number" class="ag-input discount-input" value="0"></td>
+                                <td><span style="color: #64748b; font-size: 13px;">No tax</span></td>
+                                <td><strong class="row-total" style="color: #0f172a; font-size: 14px;">$0.00</strong></td>
+                                <td style="text-align: center;">
+                                    <button type="button" class="remove-row" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px;"><i class="fa-regular fa-trash-can"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <button type="button" class="ag-btn-add-more" id="add-another-item-btn">
+                    <i class="fa-solid fa-plus"></i> Add another item
+                </button>
+                
+                <div class="ag-bottom-bar">
+                    <div class="ag-item-count" id="item-count">
+                        <i class="fa-regular fa-circle-check" style="color: #7c3aed;"></i>
+                        <span>1 item added</span>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <a href="{{ url('/purchase-returns') }}" class="ag-btn-outline">Cancel</a>
+                        <button type="submit" class="ag-btn-purple">Create Return</button>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Right Side: Summary & Notes -->
-        <div class="side-content">
-            <div class="card">
-                <div class="card-header">
-                    <div class="icon-box">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <!-- Right Column -->
+        <div class="ag-col-right">
+            <div class="ag-card">
+                <div class="ag-card-header">
+                    <div class="ag-card-header-left">
+                        <div class="ag-icon-box"><i class="fa-solid fa-file-invoice"></i></div>
+                        <h3 class="ag-card-title">Return Summary</h3>
                     </div>
-                    <h2>Return Summary</h2>
                 </div>
-                
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <span>$0.00</span>
-                </div>
-                <div class="summary-row total">
-                    <span>Total Amount</span>
-                    <span class="text-purple">$0.00</span>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <div class="icon-box">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                    </div>
-                    <h2>Additional Notes</h2>
-                </div>
-                <div class="form-group" style="padding: 0; margin: 0;">
-                    <label>Notes</label>
-                    <textarea name="notes" class="form-control notes-area" placeholder="Additional notes..."></textarea>
-                </div>
-            </div>
-
-            <div class="card">
-                <p style="font-size: 13px; color: var(--text-muted); margin-top:0;">
-                    <span style="color:var(--purple-main); font-weight:bold;">0</span> items selected for return
-                </p>
-                <button type="button" id="createReturnBtn" class="btn-create">Create Return</button>
-                <button type="button" onclick="window.history.back()" class="btn-cancel">Cancel</button>
+                <div class="ag-summary-row"><span>Subtotal</span><span id="summary-subtotal">$0.00</span></div>
+                <div class="ag-summary-row"><span>Discount</span><span id="summary-discount" style="color: #ef4444;">-$0.00</span></div>
+                <div class="ag-summary-row"><span>Tax</span><span>$0.00</span></div>
+                <div class="ag-summary-total"><span>Total</span><span id="summary-total">$0.00</span></div>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const dropdowns = document.querySelectorAll('.custom-dropdown');
+@endsection
 
-        dropdowns.forEach(dropdown => {
-            const selectBox = dropdown.querySelector('.custom-dropdown-select');
-            const items = dropdown.querySelectorAll('.custom-dropdown-item');
-            const hiddenInput = dropdown.querySelector('input[type="hidden"]');
-            const selectedText = dropdown.querySelector('.selected-text');
+@section('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // 1. Dates Setup
+            if (typeof flatpickr !== 'undefined') {
+                flatpickr("#returnDate", { dateFormat: "Y-m-d", defaultDate: "today" });
+            }
 
-            selectBox.addEventListener('click', function(e) {
-                e.stopPropagation();
-                dropdowns.forEach(d => { if (d !== dropdown) d.classList.remove('active'); });
-                dropdown.classList.toggle('active');
-            });
+            // 2. Quotation Dropdown Logic
+            const quotationDropdown = document.getElementById('quotationDropdown');
+            if(quotationDropdown) {
+                const qTrigger = quotationDropdown.querySelector('.dropdown-trigger');
+                const qSelectedText = quotationDropdown.querySelector('.selected-text');
+                const qItems = quotationDropdown.querySelectorAll('.dropdown-item');
+                const vendorName = document.getElementById('vendorName');
+                const returnDate = document.getElementById('returnDate');
+                const detailsBox = document.getElementById('quotationDetailsBox');
 
-            items.forEach(item => {
-                item.addEventListener('click', function(e) {
+                qTrigger.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    items.forEach(i => i.classList.remove('selected'));
-                    this.classList.add('selected');
-                    selectedText.textContent = this.textContent;
-                    hiddenInput.value = this.getAttribute('data-value');
-                    dropdown.classList.add('has-value');
-                    dropdown.classList.remove('active');
+                    quotationDropdown.classList.toggle('open');
                 });
-            });
-        });
 
-        document.addEventListener('click', function() {
-            dropdowns.forEach(d => d.classList.remove('active'));
-        });
+                qItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const vendor = this.getAttribute('data-vendor');
+                        const to = this.getAttribute('data-to');
+                        const from = this.getAttribute('data-from');
+                        const date = this.getAttribute('data-date');
+                        const due = this.getAttribute('data-due');
+                        const valid = this.getAttribute('data-valid');
+                        const qty = this.getAttribute('data-qty');
 
-        const returnBtn = document.getElementById('createReturnBtn');
-        if(returnBtn) {
-            returnBtn.addEventListener('click', function(e) {
-                e.preventDefault(); 
-                this.style.transform = "translateY(5px)";
-                this.style.boxShadow = "0 0 0 var(--purple-dark)";
-                setTimeout(() => {
-                    this.style.transform = "translateY(0)";
-                    alert("Purchase Return Created Successfully!");
-                }, 150);
-            });
-        }
-    });
-</script>
+                        qSelectedText.textContent = this.querySelector('.q-item-number').textContent + " - " + vendor;
+                        qSelectedText.style.color = "#1e293b";
+                        qSelectedText.style.fontWeight = "600";
+                        quotationDropdown.classList.remove('open');
+
+                        if(vendorName) vendorName.value = vendor || "";
+                        if(returnDate) returnDate.value = date || "";
+                        
+                        if(detailsBox) {
+                            detailsBox.classList.add('show');
+                            document.getElementById('qToDisplay').textContent = to || "-";
+                            document.getElementById('qFromDisplay').textContent = from || "-";
+                            document.getElementById('qDateDisplay').textContent = date || "-";
+                            document.getElementById('qValidDisplay').textContent = valid || "-";
+                            document.getElementById('qQtyDisplay').textContent = qty || "-";
+                        }
+                    });
+                });
+
+                document.addEventListener('click', function() {
+                    quotationDropdown.classList.remove('open');
+                });
+            }
+
+            // 3. Items Table Calculations
+            const addItemBtn = document.getElementById('add-item-btn');
+            const addAnotherBtn = document.getElementById('add-another-item-btn');
+            const tableBody = document.getElementById('items-table-body');
+            const itemCountEl = document.getElementById('item-count');
+            let itemCount = 1; 
+
+            function calculateRow(row) {
+                const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+                const price = parseFloat(row.querySelector('.price-input').value) || 0;
+                const discount = parseFloat(row.querySelector('.discount-input').value) || 0;
+                let total = (qty * price) - discount;
+                if(total < 0) total = 0;
+                row.querySelector('.row-total').textContent = '$' + total.toFixed(2);
+                calculateGrandTotal();
+            }
+
+            function calculateGrandTotal() {
+                let grandTotal = 0, totalDiscount = 0;
+                document.querySelectorAll('#items-table-body tr').forEach(row => {
+                    grandTotal += (parseFloat(row.querySelector('.qty-input').value) || 0) * (parseFloat(row.querySelector('.price-input').value) || 0);
+                    totalDiscount += parseFloat(row.querySelector('.discount-input').value) || 0;
+                });
+                document.getElementById('summary-subtotal').textContent = '$' + grandTotal.toFixed(2);
+                document.getElementById('summary-discount').textContent = '-$' + totalDiscount.toFixed(2);
+                document.getElementById('summary-total').textContent = '$' + (grandTotal - totalDiscount).toFixed(2);
+            }
+
+            function attachRowEvents(row) {
+                row.querySelector('.remove-row').addEventListener('click', function() {
+                    if(document.querySelectorAll('#items-table-body tr').length > 1) {
+                        row.remove(); itemCount--; updateItemCount(); calculateGrandTotal();
+                    } else { alert('At least one item is required.'); }
+                });
+                row.querySelector('.qty-input').addEventListener('input', () => calculateRow(row));
+                row.querySelector('.price-input').addEventListener('input', () => calculateRow(row));
+                row.querySelector('.discount-input').addEventListener('input', () => calculateRow(row));
+            }
+
+            function updateItemCount() {
+                itemCountEl.innerHTML = `<i class="fa-regular fa-circle-check" style="color: #7c3aed;"></i> <span>${itemCount} item${itemCount > 1 ? 's' : ''} added</span>`;
+            }
+
+            function createItemRow() {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><select class="ag-input"><option>Select Product</option><option>Raw Material A</option></select></td>
+                    <td><input type="number" class="ag-input qty-input" value="1"></td>
+                    <td><input type="number" class="ag-input price-input" value="0"></td>
+                    <td><input type="number" class="ag-input discount-input" value="0"></td>
+                    <td><span style="color: #64748b; font-size: 13px;">No tax</span></td>
+                    <td><strong class="row-total" style="color: #0f172a; font-size: 14px;">$0.00</strong></td>
+                    <td style="text-align: center;">
+                        <button type="button" class="remove-row" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px;"><i class="fa-regular fa-trash-can"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+                itemCount++; updateItemCount(); attachRowEvents(tr); calculateGrandTotal();
+            }
+
+            const firstRow = tableBody.querySelector('tr');
+            if(firstRow) attachRowEvents(firstRow);
+            if(addItemBtn) addItemBtn.addEventListener('click', createItemRow);
+            if(addAnotherBtn) addAnotherBtn.addEventListener('click', createItemRow);
+            calculateGrandTotal();
+        });
+    </script>
 @endsection
