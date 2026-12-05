@@ -129,3 +129,48 @@ Route::post('/register', function (\Illuminate\Http\Request $request) {
     auth()->login($user);
     return redirect('/')->with('success', 'Welcome to Apexbooks!');
 })->name('register.post');
+
+Route::get('/ledger-summary/create', function () {
+    return view('pages.LedgerSummary.create');
+})->name('ledger-summary.create');
+
+// Create Role Page
+Route::get('/roles/create', function () {
+    return view('pages.UserManagement.create-role'); 
+})->name('roles.create');
+
+// Create Transfer Page
+Route::get('/transfers/create', function () {
+    // Yahan path 'pages.transfer.transfercreate' hai (folder small 't' aur file ka naam transfercreate)
+    return view('pages.transfer.transfercreate'); 
+})->name('transfers.create');
+
+// Create Warehouse Page
+Route::get('/warehouses/create', function () {
+    return view('pages.Warehouse.create'); 
+})->name('warehouses.create');
+
+// =========================================
+// PURCHASE INVOICES
+// =========================================
+
+// Purchase Invoice Create Page
+Route::get('/purchase-invoices/create', function () {
+    // Folder ka naam 'purchase-invoices' hai, aur file ka naam 'purchaseinvoice-create' hai
+    return view('pages.purchase-invoices.purchaseinvoice-create'); 
+})->name('purchase-invoices.create');
+
+// =========================================
+// PURCHASE RETURN
+// =========================================
+
+// Purchase Return Create Page
+Route::get('/purchase-returns/create', function () {
+    // Folder ka naam 'purchase-return' aur file ka naam 'purchasereturn-create' hai
+    return view('pages.purchase-return.purchasereturn-create'); 
+})->name('purchase-returns.create');
+
+// Quotation List Page
+Route::get('/quotations', function () {
+    return view('pages.sales-returns.quotation-create'); // (Agar file sales-returns folder mein hai)
+})->name('quotations.index');

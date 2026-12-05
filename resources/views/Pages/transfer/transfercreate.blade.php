@@ -1,252 +1,447 @@
-@extends('layout.Fizadashboard') 
+@extends('Layout.Fizadashboard')
+
+@section('title', 'Create Transfer')
+@section('page-name', 'Transfers')
+
+@section('styles')
+    <!-- Flatpickr CSS (Calendar ke liye) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_purple.css">
+    <!-- FontAwesome (Icons ke liye) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@endsection
 
 @section('content')
+
 <style>
     /* =========================================
-       BACKGROUND (Page khulte hi form dikhega)
+       Global Theme (Purple) - Inline CSS
        ========================================= */
-    .modal-background {
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: #f8fafc; /* Light clean background */
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 99999;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    :root {
+        --tf-purple: #8b5cf6;
+        --tf-purple-hover: #7c3aed;
+        --tf-purple-light: #f5f3ff;
+        --tf-purple-border: #d8b4fe;
+        --tf-text-main: #1e293b;
+        --tf-text-muted: #94a3b8;
+        --tf-border: #e2e8f0;
     }
 
-    /* =========================================
-       EXACT FORM DESIGN
-       ========================================= */
-    .transfer-modal {
-        background: #ffffff; 
-        width: 100%; 
-        max-width: 520px;
-        border-radius: 12px; 
-        padding: 25px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Soft shadow */
-        border: 1px solid #e2e8f0;
-        margin: 20px;
+    .tf-page-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px 20px;
+        min-height: 80vh;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Main Card */
+    .tf-modal-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 12px;
+        border: 1px solid var(--tf-border);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
     }
 
     /* Header */
-    .modal-header { 
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        margin-bottom: 20px; 
-        border-bottom: 1px solid #e2e8f0; 
-        padding-bottom: 15px; 
+    .tf-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--tf-border);
     }
-    .modal-header h2 { 
-        font-size: 18px; 
-        font-weight: 600; 
-        margin: 0; 
-        color: #0f172a; 
-    }
-    .btn-close { 
-        background: none; border: none; font-size: 22px; 
-        color: #94a3b8; cursor: pointer; transition: 0.3s;
-    }
-    .btn-close:hover { color: #ef4444; }
 
-    /* Form Fields */
-    .form-group { margin-bottom: 18px; display: flex; flex-direction: column; position: relative; }
-    .form-group label { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #1e293b; }
-    .required { color: #ef4444; }
+    .tf-modal-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--tf-text-main);
+    }
 
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .tf-close-btn {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        color: var(--tf-text-muted);
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .tf-close-btn:hover { color: #ef4444; }
 
-    .form-input { 
-        width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; 
-        border-radius: 8px; font-size: 14px; outline: none; 
-        transition: 0.3s; color: #1e293b; box-sizing: border-box; 
-        background: white; 
+    /* Form Content */
+    #transferForm {
+        padding: 24px;
     }
-    .form-input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-    .form-input:disabled { background: #f8fafc; cursor: not-allowed; border-color: #e2e8f0; color: #94a3b8; }
 
-    /* Custom Dropdown (Purple Hover) */
-    .custom-dropdown { position: relative; width: 100%; user-select: none; }
-    .custom-dropdown-select { 
-        width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; 
-        border-radius: 8px; font-size: 14px; background: white; 
-        cursor: pointer; display: flex; justify-content: space-between; 
-        align-items: center; color: #64748b; transition: 0.3s;
+    .tf-form-group {
+        margin-bottom: 20px;
+        position: relative;
     }
-    .custom-dropdown-select:hover:not(.disabled) { border-color: #10b981; }
-    .custom-dropdown.active .custom-dropdown-select { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-    .custom-dropdown.disabled .custom-dropdown-select { background: #f8fafc; color: #94a3b8; cursor: not-allowed; border-color: #e2e8f0; }
 
-    .custom-dropdown-menu { 
-        position: absolute; top: 100%; left: 0; right: 0; background: white; 
-        border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 5px; 
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1); z-index: 100; 
-        display: none; max-height: 200px; overflow-y: auto; 
+    .tf-form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--tf-text-main);
+        margin-bottom: 8px;
     }
-    .custom-dropdown.active .custom-dropdown-menu { display: block; }
-    
-    /* Yahan Purple Hover laga hai */
-    .custom-dropdown-item { 
-        padding: 10px 12px; font-size: 14px; cursor: pointer; 
-        color: #1e293b; transition: 0.2s;
-    }
-    .custom-dropdown-item:hover { background: #f3e8ff; color: #7c3aed; }
-    .custom-dropdown-item.selected { background: #7c3aed; color: white; }
-    
-    .custom-dropdown input[type="hidden"] { display: none; }
 
-    /* Footer Buttons */
-    .modal-footer { 
-        display: flex; justify-content: flex-end; gap: 12px; 
-        margin-top: 25px; padding-top: 15px; border-top: 1px solid #e2e8f0; 
-    }
-    .btn-cancel { 
-        background: white; color: #475569; border: 1px solid #cbd5e1; 
-        padding: 10px 20px; border-radius: 8px; font-weight: 500; 
-        cursor: pointer; transition: 0.3s; 
-    }
-    .btn-cancel:hover { background: #f1f5f9; }
-    
-    /* Exact Green Create Button */
-    .btn-create { 
-        background: #10b981; color: white; border: none; 
-        padding: 10px 20px; border-radius: 8px; font-weight: 500; 
-        cursor: pointer; transition: 0.2s; 
-    }
-    .btn-create:hover { background: #059669; }
+    .text-danger { color: #ef4444; }
 
-    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    /* 3D Inputs & Select Triggers */
+    .tf-input, .tf-select-trigger {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--tf-text-main);
+        background-color: var(--tf-purple-light);
+        border: 1px solid var(--tf-purple-border);
+        border-radius: 8px;
+        outline: none;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+        box-shadow: inset 0 2px 4px 0 rgba(139, 92, 246, 0.05);
+    }
+
+    .tf-input:focus, .tf-custom-select:not(.disabled) .tf-select-trigger:hover {
+        border-color: var(--tf-purple);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15), inset 0 2px 4px 0 rgba(139, 92, 246, 0.05);
+    }
+
+    /* Disabled State */
+    .tf-custom-select.disabled .tf-select-trigger,
+    .tf-input:disabled {
+        background-color: #f1f5f9;
+        border-color: #e2e8f0;
+        color: var(--tf-text-muted);
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+    .tf-custom-select.disabled .tf-select-trigger i { color: #cbd5e1; }
+
+    /* Input Icon */
+    .tf-input-icon-wrap { position: relative; }
+    .tf-input-icon {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--tf-text-muted); font-size: 14px; pointer-events: none;
+    }
+    .tf-input-icon-wrap .tf-input { padding-left: 40px; }
+
+    /* Custom Dropdown */
+    .tf-custom-select {
+        position: relative;
+        user-select: none;
+    }
+    .tf-select-trigger {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+    }
+    .tf-select-trigger i {
+        color: var(--tf-purple);
+        font-size: 12px;
+        transition: transform 0.3s ease;
+    }
+    .tf-custom-select.open .tf-select-trigger {
+        border-color: var(--tf-purple);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+    .tf-custom-select.open .tf-select-trigger i { transform: rotate(180deg); }
+
+    .tf-select-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid var(--tf-purple-border);
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(139, 92, 246, 0.15);
+        z-index: 100;
+        display: none;
+        overflow: hidden;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .tf-custom-select.open .tf-select-menu { display: block; }
+
+    .tf-select-option {
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--tf-text-main);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .tf-select-option:hover {
+        background-color: var(--tf-purple-light);
+        color: var(--tf-purple);
+        font-weight: 500;
+        padding-left: 20px;
+    }
+
+    /* Row for Quantity and Date */
+    .tf-row {
+        display: flex;
+        gap: 16px;
+    }
+    .tf-col { flex: 1; }
+
+    /* Footer */
+    .tf-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--tf-border);
+    }
+
+    .tf-btn-cancel {
+        background: #ffffff;
+        color: var(--tf-text-main);
+        border: 1px solid #cbd5e1;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .tf-btn-cancel:hover { background: #f1f5f9; }
+
+    /* PURPLE CREATE BUTTON */
+    .tf-btn-create {
+        background: var(--tf-purple);
+        color: #ffffff;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+    }
+    .tf-btn-create:hover {
+        background: var(--tf-purple-hover);
+        transform: translateY(-2px);
+    }
 </style>
 
-<!-- Background overlay jo form ko center mein rakhega -->
-<div class="modal-background">
-    
-    <!-- Form Box -->
-    <div class="transfer-modal">
-        <div class="modal-header">
+<div class="tf-page-wrapper">
+    <div class="tf-modal-card">
+        
+        <!-- Header -->
+        <div class="tf-modal-header">
             <h2>Create Transfer</h2>
-            <!-- Close button (Goes back) -->
-            <button class="btn-close" onclick="window.history.back()">&times;</button>
+            <button class="tf-close-btn" onclick="window.history.back()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <form action="" method="Post">
-            
+        <!-- Form -->
+        <form id="transferForm">
+            @csrf
+
             <!-- From Warehouse -->
-            <div class="form-group">
+            <div class="tf-form-group">
                 <label>From Warehouse</label>
-                <div class="custom-dropdown" id="fromWh">
-                    <div class="custom-dropdown-select" onclick="toggleDropdown('fromWh')">
-                        <span class="selected-text">Select warehouse</span>
-                        <span style="font-size: 10px;">▼</span>
+                <div class="tf-custom-select" id="fromWarehouseDropdown">
+                    <div class="tf-select-trigger">
+                        <span class="tf-selected-text" style="color: #94a3b8;">Select warehouse</span>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-                    <div class="custom-dropdown-menu">
-                        <div class="custom-dropdown-item" onclick="selectItem('fromWh', 'Main Warehouse', 'wh1')">Main Warehouse</div>
-                        <div class="custom-dropdown-item" onclick="selectItem('fromWh', 'Secondary Warehouse', 'wh2')">Secondary Warehouse</div>
+                    <div class="tf-select-menu">
+                        <div class="tf-select-option" data-value="Main Warehouse">Main Warehouse</div>
+                        <div class="tf-select-option" data-value="Secondary Warehouse">Secondary Warehouse</div>
+                        <div class="tf-select-option" data-value="Retail Store">Retail Store</div>
                     </div>
-                    <input type="hidden" name="from_warehouse" id="fromWhInput" required>
                 </div>
+                <input type="hidden" id="fromWarehouseValue" required>
             </div>
 
-            <!-- To Warehouse -->
-            <div class="form-group">
+            <!-- To Warehouse (Disabled initially) -->
+            <div class="tf-form-group">
                 <label>To Warehouse</label>
-                <div class="custom-dropdown disabled" id="toWh">
-                    <div class="custom-dropdown-select" onclick="toggleDropdown('toWh')">
-                        <span class="selected-text">Select from warehouse first</span>
-                        <span style="font-size: 10px;">▼</span>
+                <div class="tf-custom-select disabled" id="toWarehouseDropdown">
+                    <div class="tf-select-trigger">
+                        <span class="tf-selected-text" style="color: #94a3b8;">Select from warehouse first</span>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-                    <div class="custom-dropdown-menu">
-                        <div class="custom-dropdown-item" onclick="selectItem('toWh', 'Secondary Warehouse', 'wh2')">Secondary Warehouse</div>
-                        <div class="custom-dropdown-item" onclick="selectItem('toWh', 'Third Warehouse', 'wh3')">Third Warehouse</div>
+                    <div class="tf-select-menu">
+                        <div class="tf-select-option" data-value="Main Warehouse">Main Warehouse</div>
+                        <div class="tf-select-option" data-value="Secondary Warehouse">Secondary Warehouse</div>
+                        <div class="tf-select-option" data-value="Retail Store">Retail Store</div>
                     </div>
-                    <input type="hidden" name="to_warehouse" id="toWhInput" required>
                 </div>
+                <input type="hidden" id="toWarehouseValue" required>
             </div>
 
-            <!-- Product -->
-            <div class="form-group">
+            <!-- Product (Disabled initially) -->
+            <div class="tf-form-group">
                 <label>Product</label>
-                <div class="custom-dropdown disabled" id="prodDd">
-                    <div class="custom-dropdown-select" onclick="toggleDropdown('prodDd')">
-                        <span class="selected-text">Select from warehouse first</span>
-                        <span style="font-size: 10px;">▼</span>
+                <div class="tf-custom-select disabled" id="productDropdown">
+                    <div class="tf-select-trigger">
+                        <span class="tf-selected-text" style="color: #94a3b8;">Select from warehouse first</span>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-                    <div class="custom-dropdown-menu">
-                        <div class="custom-dropdown-item" onclick="selectItem('prodDd', 'T-Shirt (TS-001)', 'p1')">T-Shirt (TS-001)</div>
-                        <div class="custom-dropdown-item" onclick="selectItem('prodDd', 'Car Engine (CE-002)', 'p2')">Car Engine (CE-002)</div>
+                    <div class="tf-select-menu">
+                        <div class="tf-select-option" data-value="Laptop Pro">Laptop Pro</div>
+                        <div class="tf-select-option" data-value="Office Chair">Office Chair</div>
+                        <div class="tf-select-option" data-value="Wireless Mouse">Wireless Mouse</div>
                     </div>
-                    <input type="hidden" name="product" id="prodInput" required>
                 </div>
+                <input type="hidden" id="productValue" required>
             </div>
 
-            <!-- Quantity & Date -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Quantity <span class="required">*</span></label>
-                    <input type="number" name="quantity" class="form-input" id="qtyInput" placeholder="Select product first" disabled required>
+            <!-- Quantity and Date Row -->
+            <div class="tf-row">
+                <!-- Quantity (Disabled initially) -->
+                <div class="tf-form-group tf-col">
+                    <label>Quantity <span class="text-danger">*</span></label>
+                    <input type="number" id="quantityInput" class="tf-input" placeholder="Select product first" disabled required>
                 </div>
-                <div class="form-group">
+
+                <!-- Date (Always enabled) -->
+                <div class="tf-form-group tf-col">
                     <label>Date</label>
-                    <input type="date" name="date" class="form-input" value="{{ date('Y-m-d') }}">
+                    <div class="tf-input-icon-wrap">
+                        <i class="fa-regular fa-calendar tf-input-icon"></i>
+                        <input type="text" id="transferDate" class="tf-input" placeholder="Select Date" required>
+                    </div>
                 </div>
             </div>
 
             <!-- Footer -->
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="window.history.back()">Cancel</button>
-                <button type="submit" class="btn-create">Create</button>
+            <div class="tf-modal-footer">
+                <button type="button" class="tf-btn-cancel" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="tf-btn-create">Create</button>
             </div>
+
         </form>
     </div>
 </div>
 
-<!-- =========================================
-     JAVASCRIPT (Fully Working)
-     ========================================= -->
-<script>
-    function toggleDropdown(id) {
-        var dd = document.getElementById(id);
-        if(dd.classList.contains('disabled')) return;
-        
-        // Close others
-        var all = document.querySelectorAll('.custom-dropdown');
-        for(var i=0; i<all.length; i++) {
-            if(all[i].id !== id) all[i].classList.remove('active');
-        }
-        dd.classList.toggle('active');
-    }
+@endsection
 
-    function selectItem(dropdownId, text, value) {
-        var dd = document.getElementById(dropdownId);
-        dd.querySelector('.selected-text').textContent = text;
-        dd.querySelector('input[type="hidden"]').value = value;
-        dd.classList.remove('active');
+@section('scripts')
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <!-- Inline JavaScript for Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
 
-        // Flow Logic
-        if(dropdownId === 'fromWh') {
-            document.getElementById('toWh').classList.remove('disabled');
-            document.getElementById('prodDd').classList.remove('disabled');
-            document.getElementById('toWh').querySelector('.selected-text').textContent = "Select warehouse";
-            document.getElementById('prodDd').querySelector('.selected-text').textContent = "Select product";
-        }
-        
-        if(dropdownId === 'prodDd') {
-            var qty = document.getElementById('qtyInput');
-            qty.disabled = false;
-            qty.placeholder = "Enter quantity";
-            qty.focus();
-        }
-    }
-
-    document.addEventListener('click', function(e) {
-        if(!e.target.closest('.custom-dropdown-select')) {
-            var all = document.querySelectorAll('.custom-dropdown');
-            for(var i=0; i<all.length; i++) {
-                all[i].classList.remove('active');
+            // 1. Initialize Calendar
+            if (typeof flatpickr !== 'undefined') {
+                flatpickr("#transferDate", {
+                    dateFormat: "Y-m-d", 
+                    altInput: true, 
+                    altFormat: "F j, Y", 
+                    defaultDate: "today",
+                });
             }
-        }
-    });
-</script>
-@endsectionp
+
+            // 2. Custom Dropdown Logic
+            const setupDropdown = (dropdownId, hiddenInputId, onChangeCallback) => {
+                const dropdown = document.getElementById(dropdownId);
+                const trigger = dropdown.querySelector('.tf-select-trigger');
+                const options = dropdown.querySelectorAll('.tf-select-option');
+                const selectedText = dropdown.querySelector('.tf-selected-text');
+                const hiddenInput = document.getElementById(hiddenInputId);
+
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if(dropdown.classList.contains('disabled')) return; // Disabled check
+
+                    // Close others
+                    document.querySelectorAll('.tf-custom-select').forEach(d => {
+                        if(d !== dropdown) d.classList.remove('open');
+                    });
+                    dropdown.classList.toggle('open');
+                });
+
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        let text = this.textContent;
+                        let value = this.getAttribute('data-value');
+
+                        selectedText.textContent = text;
+                        selectedText.style.color = '#1e293b';
+                        selectedText.style.fontWeight = '500';
+                        hiddenInput.value = value;
+                        
+                        dropdown.classList.remove('open');
+                        if(onChangeCallback) onChangeCallback(value);
+                    });
+                });
+            };
+
+            // 3. Dependency Logic
+            setupDropdown('fromWarehouseDropdown', 'fromWarehouseValue', function(value) {
+                const toWarehouseDropdown = document.getElementById('toWarehouseDropdown');
+                toWarehouseDropdown.classList.remove('disabled');
+                toWarehouseDropdown.querySelector('.tf-selected-text').textContent = 'Select warehouse';
+                
+                // Reset and disable next fields
+                document.getElementById('productDropdown').classList.add('disabled');
+                document.getElementById('productValue').value = '';
+                document.getElementById('productDropdown').querySelector('.tf-selected-text').textContent = 'Select from warehouse first';
+                document.getElementById('quantityInput').disabled = true;
+                document.getElementById('quantityInput').value = '';
+            });
+
+            setupDropdown('toWarehouseDropdown', 'toWarehouseValue', function(value) {
+                const productDropdown = document.getElementById('productDropdown');
+                productDropdown.classList.remove('disabled');
+                productDropdown.querySelector('.tf-selected-text').textContent = 'Select product';
+                
+                document.getElementById('quantityInput').disabled = true;
+                document.getElementById('quantityInput').value = '';
+            });
+
+            setupDropdown('productDropdown', 'productValue', function(value) {
+                const quantityInput = document.getElementById('quantityInput');
+                quantityInput.disabled = false;
+                quantityInput.placeholder = 'Enter quantity';
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.tf-custom-select').forEach(d => d.classList.remove('open'));
+            });
+
+            // 4. Form Submission
+            const form = document.getElementById('transferForm');
+            if(form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const from = document.getElementById('fromWarehouseValue').value;
+                    const to = document.getElementById('toWarehouseValue').value;
+                    const product = document.getElementById('productValue').value;
+                    const qty = document.getElementById('quantityInput').value;
+
+                    if (!from || !to || !product || !qty) {
+                        alert("⚠️ Please fill all mandatory fields.");
+                        return;
+                    }
+
+                    if (from === to) {
+                        alert("⚠️ 'From Warehouse' and 'To Warehouse' cannot be the same.");
+                        return;
+                    }
+
+                    alert("✅ Transfer Created Successfully! (Frontend Demo)");
+                    // window.location.href = "/transfers"; // Redirect link
+                });
+            }
+
+        });
+    </script>
+@endsection
